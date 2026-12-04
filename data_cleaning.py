@@ -32,7 +32,7 @@ cycle_raw2 = cycle_raw.dropna()
 cycle_raw2['ride_length'] = (cycle_raw2['ended_at'] - cycle_raw2['started_at']).dt.total_seconds() / 60
 
 # Dia da semana (1 = Domingo, 7 = Sábado)
-cycle_raw2['day_of_week'] = cycle_raw2['started_at'].dt.dayofweek + 1
+cycle_raw2['day_of_week'] = cycle_raw2['started_at'].dt.day_of_week + 1
 
 # Adicionar Mês e Ano
 cycle_raw2['month'] = cycle_raw2['started_at'].dt.month
