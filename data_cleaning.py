@@ -1,8 +1,8 @@
 # 1. Importar as bibliotecas
-from numpy._core.defchararray import index
+import numpy as np
 import pandas as pd
 import pathlib
-import os
+
 
 # 2. Definir os caminhos das pastas usando pathlib
 base_dir = pathlib.Path(__file__).parent.resolve()
