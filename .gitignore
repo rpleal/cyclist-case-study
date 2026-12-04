@@ -1,0 +1,35 @@
+# Ambiente virtual Python
+venv/
+.venv/
+env/
+
+# Dados brutos (arquivos grandes, não vão pro GitHub)
+Dados/Brutos/
+
+# Arquivos processados (gerados pelo script, não são código)
+Dados/Processados/*.csv
+Dados/Processados/*.parquet
+
+# Imagens geradas (opcional - se quiser manter no GitHub, remova esta linha)
+imagens/*.png
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+
+# Configurações do Positron/VS Code
+.vscode/
+.positron/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.ipynb_checkpoints/
+
+# Quarto
+*_files/
+*_cache/
