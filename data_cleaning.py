@@ -23,3 +23,17 @@ for file in csv_files:
 # Agrupa todos os DataFrames em um só
 cycle_raw = pd.concat(df_list, ignore_index=True)
 
+# 5. Remover linhas com dados faltando
+cycle_raw2 = cycle_raw.dropna()
+
+# 6. Criando Atributos para a análise
+
+# Duração das viagens
+cycle_raw2['ride_length'] = (cycle_raw2['ended_at'] - cycle_raw2['started_at']).dt.total_seconds() / 60
+
+# Dia da semana (1 = Domingo, 7 = Sábado)
+cycle_raw2['day_of_week'] = cycle_raw2['started_at'].dt.dayofweek + 1
+
+# Adicionar Mês e Ano
+cycle_raw2['month'] = cycle_raw2['started_at'].dt.month
+cycle_raw2['year'] = cycle_raw2['started_at'].dt.year
