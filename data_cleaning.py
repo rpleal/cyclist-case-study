@@ -1,4 +1,5 @@
 # 1. Importar as bibliotecas
+from numpy._core.defchararray import index
 import pandas as pd
 import pathlib
 import os
@@ -37,3 +38,13 @@ cycle_raw2['day_of_week'] = cycle_raw2['started_at'].dt.day_of_week + 1
 # Adicionar Mês e Ano
 cycle_raw2['month'] = cycle_raw2['started_at'].dt.month
 cycle_raw2['year'] = cycle_raw2['started_at'].dt.year
+
+# 7. Remover anomalias
+clean = cycle_raw2[
+    (cycle_raw2['ride_length'] > 1) &
+    (cycle_raw2['ride_length'] <= 1440)
+].copy()
+
+# 8. Salvar planilha limpa
+output = proces_data_dir / 'clean.csv'
+clean.to_csv(output, index=False)
