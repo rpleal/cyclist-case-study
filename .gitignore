@@ -3,6 +3,11 @@ venv/
 .venv/
 env/
 
+# Ambiente Virtual R
+renv/
+.Rprofile
+renv.lock
+
 # Dados brutos (arquivos grandes, não vão pro GitHub)
 Dados/Brutos/
 

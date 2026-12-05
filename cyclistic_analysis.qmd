@@ -1,0 +1,74 @@
+---
+title: 'Cyclist Bike-Share Analysis'
+subtitle: 'Understanding Casual Riders vs. Annual Members'
+author: Rodrigo Pedro Leal
+date: 'Dezembro 2026'
+format:
+    typst-pdf:
+        toc: true
+        number-sections: true
+        fig-width: 10
+        fig-height: 6
+        fontsize: 11pt
+---
+
+# Introduction
+
+## Business Task
+
+Cyclistic is a bike-share program in Chicago with 5,824 bicycles across 692 stations. The company offers flexible pricing plans: single-ride passes, full-day passes, and annual memberships.
+
+**Business Question:** How do annual members and casual riders use Cyclistic bikes differently?
+
+**Objective:** Identify patterns and trends to design marketing strategies that convert casual riders into annual members.
+
+## Data Sources
+
+Data source: 12 months of Cyclistic trip data (November 2025 - October 2026)
+
+- **Total files:** 12 monthly CSV files
+- **Original records:** ~6 million rows
+- **After cleaning:** ~4 million rows
+- **Data type:** Public data from Motivate International Inc.
+- **Privacy:** No personally identifiable information (PII) included
+
+## Data Cleaning Process
+
+The following cleaning steps were performed using Python (pandas):
+
+1. **Dataset:** Merged 12 monthly CSV files into a single dataframe
+2. **Missing values:** Removed all rows with missing data
+3. **Features:**
+   - `ride_length`: Duration in minutes (ended_at - started_at)
+   - `day_of_week`: Day of week (1 = Sunday, 7 = Saturday)
+   - `month`: Month of the year
+   - `year`: Year of the ride
+4. **Anomaly removal:** Filtered out rides shorter than 1 minute or longer than 24 hours (1,440 minutes)
+
+# Data Analysis
+
+## Loading the Data
+
+```{r}
+#| label: load-data
+#| echo: false
+#| warning: false
+#| message: false
+
+# Load required libraries
+library(tidyverse)
+library(lubridate)
+library(scales)
+
+# Load the cleaned data
+cyclistic <- read_csv("Dados/Processados/clean.csv")
+
+# Display basic information about the dataset
+cat("Dataset dimensions:", nrow(cyclistic), "rows x", ncol(cyclistic), "columns\n")
+cat("\nColumn names:\n")
+print(colnames(cyclistic))
+cat("\nFirst few rows:\n")
+print(head(cyclistic))
+```
+
+
