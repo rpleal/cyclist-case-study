@@ -3,8 +3,8 @@ title: 'Cyclist Bike-Share Analysis'
 subtitle: 'Understanding Casual Riders vs. Annual Members'
 author: Rodrigo Pedro Leal
 date: 'Dezembro 2026'
-format:
-    typst-pdf:
+format: 
+    html:
         toc: true
         number-sections: true
         fig-width: 10
@@ -71,4 +71,57 @@ cat("\nFirst few rows:\n")
 print(head(cyclistic))
 ```
 
+## Exploratory Data Analysis
 
+### Overview of User Types
+
+```{r}
+#| label: user-types-summary
+#| echo: false
+#| warning: false
+#| message: false
+
+# Count rides by user type
+user_summary <- cyclistic %>%
+  group_by(member_casual) %>%
+  summarise(
+    total_rides = n(),
+    avg_ride_length = mean(ride_length, na.rm = TRUE),
+    median_ride_length = median(ride_length, na.rm = TRUE)
+  ) %>%
+  mutate(
+    member_casual = case_when(
+      member_casual == "member" ~ "Annual Member",
+      member_casual == "casual" ~ "Casual Rider"
+    )
+  )
+
+print(user_summary)
+```
+
+### Ride Duration Distribution
+
+```{r}
+#| label: fig-ride-duration
+#| fig-cap: "Distribution of Ride Duration by User Type"
+#| echo: false
+#| warning: false
+#| message: false
+
+# Create boxplot of ride duration
+ggplot(cyclistic, aes(x = member_casual, y = ride_length, fill = member_casual)) +
+  geom_boxplot() +
+  scale_y_continuous(labels = comma) +
+  labs(
+    title = "Ride Duration Distribution",
+    subtitle = "Comparison between Annual Members and Casual Riders",
+    x = "User Type",
+    y = "Ride Duration (minutes)",
+    fill = "User Type"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 14, face = "bold"),
+    plot.subtitle = element_text(size = 11, color = "gray50"),
+    legend.position = "none"
+  )
