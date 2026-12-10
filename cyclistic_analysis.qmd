@@ -125,3 +125,4 @@ ggplot(cyclistic, aes(x = member_casual, y = ride_length, fill = member_casual))
     plot.subtitle = element_text(size = 11, color = "gray50"),
     legend.position = "none"
   )
+  ```

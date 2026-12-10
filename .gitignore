@@ -1,3 +1,6 @@
+# Documento
+*.pdf
+
 # Ambiente virtual Python
 venv/
 .venv/
