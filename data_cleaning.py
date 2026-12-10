@@ -1,8 +1,7 @@
 # 1. Importar as bibliotecas
-import numpy as np
-import pandas as pd
 import pathlib
 
+import pandas as pd
 
 # 2. Definir os caminhos das pastas usando pathlib
 base_dir = pathlib.Path(__file__).parent.resolve()
@@ -39,10 +38,30 @@ cycle_raw2['day_of_week'] = cycle_raw2['started_at'].dt.day_of_week + 1
 cycle_raw2['month'] = cycle_raw2['started_at'].dt.month
 cycle_raw2['year'] = cycle_raw2['started_at'].dt.year
 
+# Explorar a distribuição de ride_length
+print(cycle_raw2['ride_length'].describe().to_string(float_format=lambda x: f"{x:.2f}"))
+
+# Explorar a distribuição de ride_length POR TIPO DE USUÁRIO
+stats = (
+    cycle_raw2
+    .groupby('member_casual')['ride_length']
+    .agg(
+        total='count',
+        media='mean',
+        mediana='median',
+        p95=lambda s: s.quantile(0.95),
+        p99=lambda s: s.quantile(0.99),
+        p995=lambda s: s.quantile(0.995),
+        maximo='max',
+    )
+)
+
+print(stats.to_string(float_format=lambda x: f"{x:.2f}"))
+
 # 7. Remover anomalias
 clean = cycle_raw2[
     (cycle_raw2['ride_length'] > 1) &
-    (cycle_raw2['ride_length'] <= 1440)
+    (cycle_raw2['ride_length'] <= 150)
 ].copy()
 
 # 8. Salvar planilha limpa
