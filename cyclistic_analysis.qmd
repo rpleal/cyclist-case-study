@@ -109,20 +109,82 @@ print(user_summary)
 #| message: false
 
 # Create boxplot of ride duration
-ggplot(cyclistic, aes(x = member_casual, y = ride_length, fill = member_casual)) +
-  geom_boxplot() +
-  scale_y_continuous(labels = comma) +
+ggplot(cyclistic, aes(x = ride_length, fill = member_casual)) +
+  geom_histogram(bins = 50, position = "dodge", alpha = 0.7) +
+  scale_y_continuous(label = comma) +
+  xlim(0, 60) +  # Limita o eixo X para mostrar apenas até 60 min
   labs(
     title = "Ride Duration Distribution",
-    subtitle = "Comparison between Annual Members and Casual Riders",
-    x = "User Type",
-    y = "Ride Duration (minutes)",
+    subtitle = "Focus on rides up to 60 minutes",
+    x = "Ride Duration (minutes)",
+    y = "Number of Rides",
     fill = "User Type"
   ) +
   theme_minimal() +
   theme(
-    plot.title = element_text(size = 14, face = "bold"),
-    plot.subtitle = element_text(size = 11, color = "gray50"),
-    legend.position = "none"
+    plot.title = element_text(size = 18, face = "bold"),
+    plot.subtitle = element_text(size = 14, color = "gray50"),
+    axis.title.x = element_text(size = 16, face = 'bold'),
+    axis.title.y = element_text(size = 16, face = 'bold'),
+    axis.text.x = element_text(size = 16),
+    axis.text.y = element_text(size = 16),
+    legend.title  = element_text(size = 14, face = "bold"),  
+    legend.text   = element_text(size = 14)
   )
   ```
+
+### Rides by Day of Week
+
+```{r}
+#| label: fig-rides-by-day
+#| fig-cap: "Number of Rides by Day of Week and User Type"
+#| echo: false
+#| warning: false
+#| message: false
+
+# Travels By Day, By User
+rides_by_day <- cyclistic %>%
+  group_by(day_of_week, member_casual) %>%
+  summarise(total_rides = n(), .groups = "drop")
+
+# Day Names
+rides_by_day <- rides_by_day %>%
+  mutate(
+    day_name = case_when(
+      day_of_week == 1 ~ "Sunday",
+      day_of_week == 2 ~ "Monday",
+      day_of_week == 3 ~ "Tuesday",
+      day_of_week == 4 ~ "Wednesday",
+      day_of_week == 5 ~ "Thursday",
+      day_of_week == 6 ~ "Friday",
+      day_of_week == 7 ~ "Saturday"
+    ),
+    # Factor Transformation
+    day_name = factor(day_name, 
+                      levels = c("Sunday", "Monday", "Tuesday", "Wednesday", 
+                                 "Thursday", "Friday", "Saturday"))
+  )
+
+# Create Bar Chart
+ggplot(rides_by_day, aes(x = day_name, y = total_rides, fill = member_casual)) +
+  geom_bar(stat = "identity", position = "dodge") +
+  scale_y_continuous(labels = comma) +
+  labs(
+    title = "Rides by Day of Week",
+    subtitle = "Annual Members vs. Casual Riders",
+    x = "Day of Week",
+    y = "Number of Rides",
+    fill = "User Type"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(size = 18, face = "bold"),
+    plot.subtitle = element_text(size = 14, color = "gray50"),
+    axis.title.x = element_text(size = 16, face = 'bold'),
+    axis.title.y = element_text(size = 16, face = 'bold'),
+    axis.text.x = element_text(size = 16, angle = 45, hjust = 1),
+    axis.text.y = element_text(size = 16),
+    legend.title  = element_text(size = 14, face = "bold"),  
+    legend.text   = element_text(size = 14)
+  )
+```
