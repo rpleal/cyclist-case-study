@@ -63,6 +63,24 @@ library(scales)
 # Load the cleaned data
 cyclistic <- read_csv("Dados/Processados/clean.csv")
 
+# Transform day_name in factor
+cyclistic$day_name <- factor(cyclistic$day_name, 
+                             levels = c("Sunday", "Monday", "Tuesday", "Wednesday", 
+                                        "Thursday", "Friday", "Saturday"))
+
+# Charts Theme
+my_theme <- theme_minimal() +
+  theme(
+    plot.title = element_text(size = 18, face = "bold"),
+    plot.subtitle = element_text(size = 14, color = "gray50"),
+    axis.title.x = element_text(size = 16, face = 'bold'),
+    axis.title.y = element_text(size = 16, face = 'bold'),
+    axis.text.x = element_text(size = 14, angle = 45, hjust = 1),
+    axis.text.y = element_text(size = 14),
+    legend.title  = element_text(size = 14, face = "bold"),  
+    legend.text   = element_text(size = 14)
+  )
+
 # Display basic information about the dataset
 cat("Dataset dimensions:", nrow(cyclistic), "rows x", ncol(cyclistic), "columns\n")
 cat("\nColumn names:\n")
@@ -120,18 +138,8 @@ ggplot(cyclistic, aes(x = ride_length, fill = member_casual)) +
     y = "Number of Rides",
     fill = "User Type"
   ) +
-  theme_minimal() +
-  theme(
-    plot.title = element_text(size = 18, face = "bold"),
-    plot.subtitle = element_text(size = 14, color = "gray50"),
-    axis.title.x = element_text(size = 16, face = 'bold'),
-    axis.title.y = element_text(size = 16, face = 'bold'),
-    axis.text.x = element_text(size = 16),
-    axis.text.y = element_text(size = 16),
-    legend.title  = element_text(size = 14, face = "bold"),  
-    legend.text   = element_text(size = 14)
-  )
-  ```
+  my_theme
+```
 
 ### Rides by Day of Week
 
@@ -144,26 +152,8 @@ ggplot(cyclistic, aes(x = ride_length, fill = member_casual)) +
 
 # Travels By Day, By User
 rides_by_day <- cyclistic %>%
-  group_by(day_of_week, member_casual) %>%
+  group_by(day_name, member_casual) %>%
   summarise(total_rides = n(), .groups = "drop")
-
-# Day Names
-rides_by_day <- rides_by_day %>%
-  mutate(
-    day_name = case_when(
-      day_of_week == 1 ~ "Sunday",
-      day_of_week == 2 ~ "Monday",
-      day_of_week == 3 ~ "Tuesday",
-      day_of_week == 4 ~ "Wednesday",
-      day_of_week == 5 ~ "Thursday",
-      day_of_week == 6 ~ "Friday",
-      day_of_week == 7 ~ "Saturday"
-    ),
-    # Factor Transformation
-    day_name = factor(day_name, 
-                      levels = c("Sunday", "Monday", "Tuesday", "Wednesday", 
-                                 "Thursday", "Friday", "Saturday"))
-  )
 
 # Create Bar Chart
 ggplot(rides_by_day, aes(x = day_name, y = total_rides, fill = member_casual)) +
@@ -176,15 +166,34 @@ ggplot(rides_by_day, aes(x = day_name, y = total_rides, fill = member_casual)) +
     y = "Number of Rides",
     fill = "User Type"
   ) +
-  theme_minimal() +
-  theme(
-    plot.title = element_text(size = 18, face = "bold"),
-    plot.subtitle = element_text(size = 14, color = "gray50"),
-    axis.title.x = element_text(size = 16, face = 'bold'),
-    axis.title.y = element_text(size = 16, face = 'bold'),
-    axis.text.x = element_text(size = 16, angle = 45, hjust = 1),
-    axis.text.y = element_text(size = 16),
-    legend.title  = element_text(size = 14, face = "bold"),  
-    legend.text   = element_text(size = 14)
-  )
+  my_theme
+```
+
+### Average Ride Duration by Day of Week
+
+```{r}
+#| label: fig-avg-duration-by-day
+#| fig-cap: "Average Ride Duration by Day of Week"
+#| echo: false
+#| warning: false
+#| message: false
+
+# Avg Travel Duration by week day, by type of user
+avg_duration_by_day <- cyclistic %>%
+  group_by(day_name, member_casual) %>%
+  summarise(avg_duration = mean(ride_length, na.rm = TRUE), .groups = "drop")
+
+# Passo 3: Criar o gráfico de linhas
+ggplot(avg_duration_by_day, aes(x = day_name, y = avg_duration, 
+                                 group = member_casual, color = member_casual)) +
+  geom_line(size = 1.2) +
+  geom_point(size = 3) +
+  labs(
+    title = "Average Ride Duration by Day of Week",
+    subtitle = "Comparison between Annual Members and Casual Riders",
+    x = "Day of Week",
+    y = "Average Duration (minutes)",
+    color = "User Type"
+  ) +
+  my_theme
 ```
