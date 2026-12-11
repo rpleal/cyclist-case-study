@@ -57,6 +57,7 @@ The following cleaning steps were performed using Python (pandas):
 
 # Load required libraries
 library(tidyverse)
+library(dplyr)
 library(lubridate)
 library(scales)
 
@@ -197,3 +198,33 @@ ggplot(avg_duration_by_day, aes(x = day_name, y = avg_duration,
   ) +
   my_theme
 ```
+
+### Rides by Month (Seasonality)
+
+```{r}
+#| label: fig-rides-by-month
+#| fig-cap: "Total Rides by Month"
+#| echo: false
+#| warning: false
+#| message: false
+
+# Passo 1: Agregar os dados
+rides_by_month <- cyclistic %>%
+  group_by(month, member_casual) %>%
+  summarise(total_rides = n(), .groups = "drop") %>%
+  mutate(
+    month_name = factor(month.name[month], levels = month.name)
+  )
+
+# Passo 3: Gráfico de Barras
+ggplot(rides_by_month, aes(x = month_name, y = total_rides, fill = member_casual)) +
+  geom_bar(stat = "identity", position = "dodge") +
+  scale_y_continuous(labels = comma) +
+  labs(
+    title = "Rides by Month",
+    subtitle = "Seasonal Patterns and User Type Comparison",
+    x = "Month",
+    y = "Number of Rides",
+    fill = "User Type"
+  ) +
+  my_theme # <--- Usando nosso tema personalizado!
