@@ -127,14 +127,13 @@ print(user_summary)
 #| warning: false
 #| message: false
 
-# Create boxplot of ride duration
+# Create histogram of ride duration
 ggplot(cyclistic, aes(x = ride_length, fill = member_casual)) +
   geom_histogram(bins = 50, position = "dodge", alpha = 0.7) +
   scale_y_continuous(label = comma) +
-  xlim(0, 60) +  # Limita o eixo X para mostrar apenas até 60 min
+  xlim(0, 60) +  # Limit the X-axis to show only up to 60 minutes.
   labs(
-    title = "Ride Duration Distribution",
-    subtitle = "Focus on rides up to 60 minutes",
+    title = "Focus on rides up to 60 minutes",
     x = "Ride Duration (minutes)",
     y = "Number of Rides",
     fill = "User Type"
@@ -161,8 +160,7 @@ ggplot(rides_by_day, aes(x = day_name, y = total_rides, fill = member_casual)) +
   geom_bar(stat = "identity", position = "dodge") +
   scale_y_continuous(labels = comma) +
   labs(
-    title = "Rides by Day of Week",
-    subtitle = "Annual Members vs. Casual Riders",
+    title = "Annual Members vs. Casual Riders",
     x = "Day of Week",
     y = "Number of Rides",
     fill = "User Type"
@@ -184,14 +182,13 @@ avg_duration_by_day <- cyclistic %>%
   group_by(day_name, member_casual) %>%
   summarise(avg_duration = mean(ride_length, na.rm = TRUE), .groups = "drop")
 
-# Passo 3: Criar o gráfico de linhas
+# Create the line chart 
 ggplot(avg_duration_by_day, aes(x = day_name, y = avg_duration, 
                                  group = member_casual, color = member_casual)) +
   geom_line(size = 1.2) +
   geom_point(size = 3) +
   labs(
-    title = "Average Ride Duration by Day of Week",
-    subtitle = "Comparison between Annual Members and Casual Riders",
+    title = "Comparison between Annual Members and Casual Riders",
     x = "Day of Week",
     y = "Average Duration (minutes)",
     color = "User Type"
@@ -208,7 +205,7 @@ ggplot(avg_duration_by_day, aes(x = day_name, y = avg_duration,
 #| warning: false
 #| message: false
 
-# Passo 1: Agregar os dados
+# Aggregate the data 
 rides_by_month <- cyclistic %>%
   group_by(month, member_casual) %>%
   summarise(total_rides = n(), .groups = "drop") %>%
@@ -216,15 +213,103 @@ rides_by_month <- cyclistic %>%
     month_name = factor(month.name[month], levels = month.name)
   )
 
-# Passo 3: Gráfico de Barras
+# Create Bar Chart
 ggplot(rides_by_month, aes(x = month_name, y = total_rides, fill = member_casual)) +
   geom_bar(stat = "identity", position = "dodge") +
   scale_y_continuous(labels = comma) +
   labs(
-    title = "Rides by Month",
-    subtitle = "Seasonal Patterns and User Type Comparison",
+    title = "Seasonal Patterns and User Type Comparison",
     x = "Month",
     y = "Number of Rides",
     fill = "User Type"
   ) +
-  my_theme # <--- Usando nosso tema personalizado!
+  my_theme
+```
+
+### Top 10 Most Popular Start Stations
+
+```{r}
+#| label: fig-top-stations
+#| fig-cap: "Top 10 Most Popular Start Stations by User Type"
+#| echo: false
+#| warning: false
+#| message: false
+
+# Find out which are the Top 10 stations overall
+top_10_stations <- cyclistic %>%
+  filter(!is.na(start_station_name)) %>%
+  count(start_station_name, sort = TRUE) %>%
+  slice_head(n = 10) %>%
+  pull(start_station_name)
+
+# Filter the original data to keep only these 10 stations and aggregate 
+top_stations_data <- cyclistic %>%
+  filter(start_station_name %in% top_10_stations) %>%
+  group_by(start_station_name, member_casual) %>%
+  summarise(total_rides = n(), .groups = "drop")
+
+# Horizontal Bar Chart 
+ggplot(top_stations_data, aes(x = total_rides, y = start_station_name, fill = member_casual)) +
+  geom_bar(stat = "identity", position = "dodge") +
+  scale_x_continuous(labels = comma) +
+  labs(
+    title = "Comparison between Annual Members and Casual Riders",
+    x = "Number of Rides",
+    y = "Start Station",
+    fill = "User Type"
+  ) +
+  my_theme 
+```
+
+# Key Findings
+
+The analysis of 12 months of trip data reveals clear, distinct behavioral
+patterns between the two user segments. These findings directly answer the
+business question of how annual members and casual riders use Cyclistic bikes
+differently.
+
+## 1. Casual riders use bikes for leisure; members use them for commuting
+
+As shown in @fig-rides-by-day and @fig-avg-duration-by-day, the two groups
+have almost opposite weekly rhythms:
+
+- **Members** peak on weekdays (Tuesday–Thursday, ~450,000 rides) with short,
+  consistent trips averaging 11–13 minutes — the signature of daily commuting.
+- **Casual riders** peak on weekends (Saturday, ~300,000 rides) and take
+  significantly longer trips, averaging over 20 minutes on Sundays.
+
+The gap between the two groups **widens on weekends**, confirming that casual
+riders treat Cyclistic as a leisure activity, not a transport tool.
+
+## 2. Ride duration distribution is right-skewed for both, but casual riders go longer
+
+@fig-ride-duration shows that most rides in both groups fall in the 5–15 minute
+range. However, casual riders have a noticeably longer tail, reflecting
+sustained recreational use (e.g., a ride along the lakefront).
+
+## 3. Casual riders are far more seasonal than members
+
+@fig-rides-by-month reveals a critical vulnerability: casual ridership drops by
+roughly 92% from summer to winter, while members decline by only ~78%. Casual
+riders are a **weather-dependent** segment — they largely disappear in the cold
+months, making them a high-risk, high-reward conversion opportunity during the
+summer peak.
+
+## 4. The two groups ride from different parts of the city
+
+@fig-top-stations is perhaps the most actionable finding. The most popular
+stations split cleanly by user type:
+
+| Dominated by | Stations | Character |
+|---|---|---|
+| **Casual riders** | Navy Pier, DuSable Lake Shore, Michigan Ave & Oak | Tourist / leisure destinations |
+| **Members** | Canal St & Madison, Wells St, State St | The Loop (business district) |
+
+This geographic split means marketing can be **targeted by location**, not just
+by user type.
+
+## Summary
+
+In short, casual riders are **weekend, leisure, tourist-area, and seasonal**
+users, while members are **weekday, commute, business-area, and resilient**
+users. The conversion opportunity lies in bridging these behaviors.
