@@ -1,48 +1,48 @@
-# 1. Importar as bibliotecas
+# 1. Import the libraries
 import pathlib
 
 import pandas as pd
 
-# 2. Definir os caminhos das pastas usando pathlib
+# 2. Set the folder paths using pathlib
 base_dir = pathlib.Path(__file__).parent.resolve()
 raw_data_dir = base_dir / 'Dados' / 'Brutos'
 proces_data_dir = base_dir / 'Dados' / 'Processados'
 
-# 3. Encontrar arquivos CSV na pasta de Dados Brutos
-# Uso do glob para pegar todos os arquivos .csv
+# 3. Find CSV files in the Raw Data folder
+# Using glob to get all .csv files
 csv_files = list(raw_data_dir.glob('*.csv'))
 
-# 4. Agrupar todos os arquivos em um mesmo Dataframe
+# 4. Group all files into the same DataFrame
 df_list = []
 
 for file in csv_files:
-    # Lê o arquivo e converte para datetime
+    # Reads the file and converts to datetime
     df = pd.read_csv(file, parse_dates=['started_at', 'ended_at'])
     df_list.append(df)
 
-# Agrupa todos os DataFrames em um só
+# Group all DataFrames into a single one
 cycle_raw = pd.concat(df_list, ignore_index=True)
 
-# 5. Remover linhas com dados faltando
+# 5. Remove rows with missing data
 cycle_raw2 = cycle_raw.dropna()
 
-# 6. Criando Atributos para a análise
+# 6. Creating Attributes for Analysis
 
-# Duração das viagens
+# Duration of trips
 cycle_raw2['ride_length'] = (cycle_raw2['ended_at'] - cycle_raw2['started_at']).dt.total_seconds() / 60
 
-# Dia da semana (1 = Domingo, 7 = Sábado)
+# Day of the week (1 = Sunday, 7 = Saturday)
 cycle_raw2['day_of_week'] = (cycle_raw2['started_at'].dt.day_of_week + 1) % 7 + 1
 cycle_raw2['day_name'] = cycle_raw2['started_at'].dt.day_name() # Cria a coluna com o nome (Monday, Tuesday...)
 
-# Adicionar Mês e Ano
+# Add Month and Year
 cycle_raw2['month'] = cycle_raw2['started_at'].dt.month
 cycle_raw2['year'] = cycle_raw2['started_at'].dt.year
 
-# Explorar a distribuição de ride_length
+# Explore the distribution of ride_length
 print(cycle_raw2['ride_length'].describe().to_string(float_format=lambda x: f"{x:.2f}"))
 
-# Explorar a distribuição de ride_length POR TIPO DE USUÁRIO
+# Explore the distribution of ride_length BY USER TYPE
 stats = (
     cycle_raw2
     .groupby('member_casual')['ride_length']
@@ -59,12 +59,12 @@ stats = (
 
 print(stats.to_string(float_format=lambda x: f"{x:.2f}"))
 
-# 7. Remover anomalias
+# 7. Remove anomalies
 clean = cycle_raw2[
     (cycle_raw2['ride_length'] > 1) &
     (cycle_raw2['ride_length'] <= 150)
 ].copy()
 
-# 8. Salvar planilha limpa
+# 8. Save clean spreadsheet
 output = proces_data_dir / 'clean.csv'
 clean.to_csv(output, index=False)
