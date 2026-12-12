@@ -2,14 +2,17 @@
 title: 'Cyclist Bike-Share Analysis'
 subtitle: 'Understanding Casual Riders vs. Annual Members'
 author: Rodrigo Pedro Leal
-date: 'Dezembro 2026'
+date: 2026-12-12
+date-format: 'DD/MM/YYYY'
+toc: true
+number-sections: true
+fig-width: 10
+fig-height: 6
+fontsize: 12pt
 format: 
     html:
-        toc: true
-        number-sections: true
-        fig-width: 10
-        fig-height: 6
-        fontsize: 11pt
+      embed-resources: true
+      code-fold: true
 ---
 
 # Introduction
@@ -313,3 +316,76 @@ by user type.
 In short, casual riders are **weekend, leisure, tourist-area, and seasonal**
 users, while members are **weekday, commute, business-area, and resilient**
 users. The conversion opportunity lies in bridging these behaviors.
+
+# Recommendations
+
+Based on the data analysis, the following three strategic recommendations are 
+proposed to convert casual riders into annual members. These recommendations 
+are designed to address the specific behavioral patterns of casual riders 
+while maximizing revenue and retention.
+
+## 1. Launch a "Weekend Leisure Pass" to capture high-engagement casual riders
+
+**The Discovery:** 
+As shown in @fig-rides-by-day and @fig-avg-duration-by-day, casual riders 
+exhibit a distinct weekend peak, with ride volumes surging on Saturdays and 
+Sundays. Furthermore, their average ride duration on weekends exceeds 20 
+minutes, significantly higher than the 11-13 minute weekday commutes of 
+annual members. This confirms that casual riders primarily use Cyclistic for 
+leisure, not transportation.
+
+**The Action:** 
+Introduce a "Weekend Leisure Pass" — a discounted, entry-level subscription 
+tier valid exclusively from Friday evening to Sunday night. This pass should 
+be marketed as a low-risk way for casual riders to experience the benefits of 
+a membership without committing to a full annual fee.
+
+**The Expected Impact:** 
+This strategy creates a "bridge" product. It captures the high-intent weekend 
+users at a price point they are comfortable with, establishing a recurring 
+revenue stream. Once users are accustomed to the convenience of a membership, 
+they can be upsold to the full annual plan during the winter months.
+
+## 2. Implement geo-targeted marketing at high-traffic tourist stations
+
+**The Discovery:** 
+@fig-top-stations reveals a clear geographic split in user behavior. Casual 
+riders heavily dominate stations located at major tourist and leisure 
+destinations, such as Navy Pier, DuSable Lake Shore Dr, and Michigan Ave. In 
+contrast, annual members are concentrated in the business district (The Loop).
+
+**The Action:** 
+Deploy targeted, on-the-ground marketing campaigns specifically at these 
+tourist-heavy stations. This includes physical kiosks with QR codes offering 
+an instant discount on an annual membership for users who just completed a 
+ride at Navy Pier or the lakefront. Digital push notifications should also be 
+triggered when a casual rider docks a bike at these specific locations.
+
+**The Expected Impact:** 
+By targeting users at the exact moment of peak satisfaction (after a 
+enjoyable leisure ride), Cyclistic can significantly increase conversion 
+rates. This approach is more cost-effective than broad, untargeted digital 
+advertising.
+
+## 3. Execute a "Summer Saver" seasonal conversion campaign
+
+**The Discovery:** 
+@fig-rides-by-month highlights a critical vulnerability: casual ridership is 
+highly seasonal, dropping by approximately 92% from the summer peak to the 
+winter low. Annual members are more resilient, with a smaller 78% decline. 
+Casual riders are a weather-dependent segment that largely disappears in the 
+cold months.
+
+**The Action:** 
+Launch an aggressive "Summer Saver" conversion campaign during the peak 
+months of July and August. Offer casual riders a special promotion: "Lock in 
+your summer rate for the whole year." Provide a significant discount on the 
+annual membership if purchased before September, perhaps including the first 
+two months free.
+
+**The Expected Impact:** 
+This strategy capitalizes on the period when casual riders are most engaged 
+and deriving the most value from the service. By converting them during the 
+summer, Cyclistic secures their revenue through the low-demand winter months, 
+smoothing out seasonal revenue fluctuations and increasing the lifetime value 
+of the customer.
